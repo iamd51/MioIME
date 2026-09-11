@@ -760,8 +760,7 @@ void NotifyServer() {
   IPC::NamedPipeClient client(IPC::PIPE_NAME);
   std::string response;
   client.Call(IPC::SerializeReloadSettings(), response);
-  SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, 0, 0, SMTO_ABORTIFHUNG,
-                      100, nullptr);
+  SendNotifyMessageW(HWND_BROADCAST, WM_SETTINGCHANGE, 0, 0);
 }
 
 void SaveAndNotify() {
