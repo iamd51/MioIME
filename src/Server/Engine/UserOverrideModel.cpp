@@ -26,6 +26,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <iterator>
 #include <list>
 #include <string>
 #include <utility>
@@ -185,6 +186,7 @@ void UserOverrideModel::observe(const std::string& key,
     Observation& observation = keyValuePair.second;
     observation.update(candidate, timestamp, forceHighScoreOverride);
   }
+  onChange_();
 }
 
 UserOverrideModel::Suggestion UserOverrideModel::suggest(const std::string& key,
@@ -217,6 +219,59 @@ UserOverrideModel::Suggestion UserOverrideModel::suggest(const std::string& key,
     }
   }
   return UserOverrideModel::Suggestion{candidate, forceHighScoreOverride};
+}
+
+UserOverrideModel::PersistedState UserOverrideModel::exportState() const {
+  PersistedState state;
+  state.reserve(lruList_.size());
+  for (const auto& keyObservationPair : lruList_) {
+    PersistedObservation persistedObservation;
+    persistedObservation.key = keyObservationPair.first;
+    persistedObservation.count = keyObservationPair.second.count;
+    persistedObservation.overrides.reserve(
+        keyObservationPair.second.overrides.size());
+    for (const auto& candidateOverride :
+         keyObservationPair.second.overrides) {
+      persistedObservation.overrides.push_back(PersistedOverride{
+          candidateOverride.first, candidateOverride.second.count,
+          candidateOverride.second.timestamp,
+          candidateOverride.second.forceHighScoreOverride});
+    }
+    state.push_back(std::move(persistedObservation));
+  }
+  return state;
+}
+
+size_t UserOverrideModel::importState(const PersistedState& state) {
+  lruList_.clear();
+  lruMap_.clear();
+
+  for (const PersistedObservation& persistedObservation : state) {
+    if (lruList_.size() >= capacity_) {
+      break;
+    }
+    if (lruMap_.find(persistedObservation.key) != lruMap_.end()) {
+      continue;
+    }
+
+    Observation observation;
+    observation.count = persistedObservation.count;
+    for (const PersistedOverride& persistedOverride :
+         persistedObservation.overrides) {
+      observation.overrides.emplace(
+          persistedOverride.candidate,
+          Override{persistedOverride.count, persistedOverride.timestamp,
+                   persistedOverride.forceHighScoreOverride});
+    }
+    if (observation.count == 0 || observation.overrides.empty()) {
+      continue;
+    }
+
+    lruList_.emplace_back(persistedObservation.key, std::move(observation));
+    auto listIter = std::prev(lruList_.end());
+    lruMap_.emplace(listIter->first, listIter);
+  }
+  return lruList_.size();
 }
 
 void UserOverrideModel::Observation::update(const std::string& candidate,

@@ -442,6 +442,19 @@ void InputController::setChineseConversionEnabled(bool enabled) {
                           << keyHandler_->chineseConversionEnabled();
 }
 
+void InputController::configureUserOverrideModelPersistence(
+    const std::filesystem::path& path) {
+  keyHandler_->configureUserOverrideModelPersistence(path);
+}
+
+void InputController::setPersistentUserLearningEnabled(bool enabled) {
+  keyHandler_->setPersistentUserLearningEnabled(enabled);
+}
+
+void InputController::savePersistentUserLearningIfNeeded(bool force) {
+  keyHandler_->savePersistentUserLearningIfNeeded(force);
+}
+
 void InputController::handleError_() const {
   if (beepOnError_) {
     MessageBeep(MB_ICONHAND);

@@ -24,6 +24,7 @@
 #ifndef SRC_KEYHANDLER_H_
 #define SRC_KEYHANDLER_H_
 
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <string>
@@ -35,6 +36,7 @@
 #include "Key.h"
 #include "Mandarin/Mandarin.h"
 #include "UserOverrideModel.h"
+#include "UserOverrideModelStore.h"
 #include "gramambular2/language_model.h"
 #include "gramambular2/reading_grid.h"
 
@@ -163,6 +165,10 @@ class KeyHandler {
 
   void setChineseConversionEnabled(bool enabled);
   bool chineseConversionEnabled() const { return chineseConversionEnabled_; }
+  void configureUserOverrideModelPersistence(
+      const std::filesystem::path& path);
+  void setPersistentUserLearningEnabled(bool enabled);
+  void savePersistentUserLearningIfNeeded(bool force = false);
   std::shared_ptr<Formosa::Gramambular2::LanguageModel> getLM() const {
     return lm_;
   }
@@ -245,6 +251,8 @@ class KeyHandler {
   std::unique_ptr<LocalizedStrings> localizedStrings_;
 
   UserOverrideModel userOverrideModel_;
+  std::unique_ptr<UserOverrideModelStore> userOverrideModelStore_;
+  bool userOverrideModelLoadAttempted_ = false;
   Formosa::Mandarin::BopomofoReadingBuffer reading_;
   Formosa::Gramambular2::ReadingGrid::WalkResult latestWalk_;
   DictionaryServices dictionaryServices_;

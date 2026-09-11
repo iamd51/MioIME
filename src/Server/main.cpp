@@ -794,12 +794,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
 
   controller.setDataDirectory(exeDir / "data");
 
+  std::string userDir = fcitx5_compat::userDirectory();
+  controller.configureUserOverrideModelPersistence(
+      std::filesystem::path(userDir) / "user-overrides.json");
+
   Settings settings;
   settings.applyTo(controller);
   controller.setCandidateWindowColors(ReadCandidateWindowColors());
   std::mutex reloadMutex;
 
-  std::string userDir = fcitx5_compat::userDirectory();
   std::filesystem::path disabledAppsPath = DisabledAppsPath(userDir);
   EnsureDisabledAppsFile(disabledAppsPath);
   HWND hwndTray = nullptr;
@@ -985,6 +988,10 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         MsgWaitForMultipleObjects(0, nullptr, FALSE, 1000, QS_ALLINPUT);
     if (waitResult == WAIT_TIMEOUT) {
       fileReloader.Check();
+      {
+        std::lock_guard<std::mutex> lock(reloadMutex);
+        controller.savePersistentUserLearningIfNeeded();
+      }
       continue;
     }
 
@@ -996,9 +1003,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
       TranslateMessage(&msg);
       DispatchMessage(&msg);
     }
+    if (running) {
+      std::lock_guard<std::mutex> lock(reloadMutex);
+      controller.savePersistentUserLearningIfNeeded();
+    }
   }
 
   server.Stop();
+  controller.savePersistentUserLearningIfNeeded(true);
   popupController.Destroy();
   Shell_NotifyIconW(NIM_DELETE, &nid);
   DestroyWindow(hwndTray);

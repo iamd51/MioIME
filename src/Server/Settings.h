@@ -140,6 +140,13 @@ class Settings {
   bool serverLoggingEnabled() const { return serverLoggingEnabled_; }
   void setServerLoggingEnabled(bool v) { serverLoggingEnabled_ = v; }
 
+  bool persistentUserLearningEnabled() const {
+    return persistentUserLearningEnabled_;
+  }
+  void setPersistentUserLearningEnabled(bool v) {
+    persistentUserLearningEnabled_ = v;
+  }
+
  private:
   std::wstring iniFilePath_() const;
   std::wstring readString_(const wchar_t* section, const wchar_t* key,
@@ -175,6 +182,7 @@ class Settings {
   bool shiftToggleOpenClose_ = true;
   bool beepOnError_ = true;
   bool serverLoggingEnabled_ = false;
+  bool persistentUserLearningEnabled_ = true;
 };
 
 }  // namespace McBopomofo
