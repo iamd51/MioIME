@@ -196,6 +196,7 @@ HWND hSelectionActionCombo = nullptr;
 HWND hCandidateFontSizeCombo = nullptr;
 HWND hShiftToggleCheck = nullptr;
 HWND hErrorBeepCheck = nullptr;
+HWND hPersistentUserLearningCheck = nullptr;
 HWND hManualLink = nullptr;
 HWND hProjectHomepageLink = nullptr;
 HWND hReloadBtn = nullptr;
@@ -222,7 +223,7 @@ bool IsCheckButton(HWND hwnd) {
   return hwnd == hChooseSpaceCheck || hwnd == hMoveCursorCheck ||
          hwnd == hShiftToggleCheck || hwnd == hShiftEnterCheck ||
          hwnd == hEscClearCheck || hwnd == hRepeatedPunctuationCheck ||
-         hwnd == hErrorBeepCheck;
+         hwnd == hErrorBeepCheck || hwnd == hPersistentUserLearningCheck;
 }
 
 void CenterWindow(HWND hwnd) {
@@ -751,14 +752,15 @@ void UpdateUI() {
              settings.repeatedPunctuationToSelectCandidateEnabled());
   SetChecked(hChooseSpaceCheck, settings.chooseCandidateUsingSpace());
   SetChecked(hErrorBeepCheck, settings.beepOnError());
+  SetChecked(hPersistentUserLearningCheck,
+             settings.persistentUserLearningEnabled());
 }
 
 void NotifyServer() {
   IPC::NamedPipeClient client(IPC::PIPE_NAME);
   std::string response;
   client.Call(IPC::SerializeReloadSettings(), response);
-  SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, 0, 0, SMTO_ABORTIFHUNG,
-                      100, nullptr);
+  SendNotifyMessageW(HWND_BROADCAST, WM_SETTINGCHANGE, 0, 0);
 }
 
 void SaveAndNotify() {
@@ -794,6 +796,8 @@ void SaveAndNotify() {
       IsChecked(hRepeatedPunctuationCheck));
   settings.setChooseCandidateUsingSpace(IsChecked(hChooseSpaceCheck));
   settings.setBeepOnError(IsChecked(hErrorBeepCheck));
+  settings.setPersistentUserLearningEnabled(
+      IsChecked(hPersistentUserLearningCheck));
 
   settings.save();
   NotifyServer();
@@ -843,6 +847,8 @@ void LocalizeControls(HWND hwnd) {
   set(IDC_REPEATED_PUNCTUATION_CHECK, IDS_REPEATED_PUNCTUATION);
   set(IDC_ERROR_BEEP_LABEL, IDS_ERROR_BEEP);
   set(IDC_ERROR_BEEP_CHECK, IDS_ERROR_BEEP);
+  set(IDC_PERSISTENT_USER_LEARNING_CHECK,
+      IDS_PERSISTENT_USER_LEARNING);
   set(IDC_MANUAL_LINK, IDS_MANUAL_LINK);
   set(IDC_PROJECT_HOMEPAGE_LINK, IDS_PROJECT_HOMEPAGE);
   SetWindowTextW(hwnd, LoadLocalizedStringW(hInst, IDS_CONFIG_TITLE).c_str());
@@ -935,6 +941,8 @@ void BindControls(HWND hwnd) {
   hRepeatedPunctuationCheck = BindControl(hwnd, IDC_REPEATED_PUNCTUATION_CHECK);
   TrackTextControl(BindControl(hwnd, IDC_ERROR_BEEP_LABEL));
   hErrorBeepCheck = BindControl(hwnd, IDC_ERROR_BEEP_CHECK);
+  hPersistentUserLearningCheck =
+      BindControl(hwnd, IDC_PERSISTENT_USER_LEARNING_CHECK);
   hManualLink = TrackTextControl(BindControl(hwnd, IDC_MANUAL_LINK, hLinkFont));
   hProjectHomepageLink =
       TrackTextControl(BindControl(hwnd, IDC_PROJECT_HOMEPAGE_LINK, hLinkFont));
@@ -945,7 +953,8 @@ void BindControls(HWND hwnd) {
        {hChooseSpaceCheck, hSelectBeforeRadio, hSelectAfterRadio,
         hMoveCursorCheck, hVerticalRadio, hHorizontalRadio, hShiftToggleCheck,
         hUppercaseRadio, hLowercaseRadio, hShiftEnterCheck, hEscClearCheck,
-        hRepeatedPunctuationCheck, hErrorBeepCheck}) {
+        hRepeatedPunctuationCheck, hErrorBeepCheck,
+        hPersistentUserLearningCheck}) {
     if (control != nullptr) {
       LONG_PTR style = GetWindowLongPtrW(control, GWL_STYLE);
       SetWindowLongPtrW(control, GWL_STYLE,
@@ -973,7 +982,8 @@ void BindControls(HWND hwnd) {
                        hEscClearCheck,
                        hCtrlEnterCombo,
                        hRepeatedPunctuationCheck,
-                       hErrorBeepCheck}) {
+                       hErrorBeepCheck,
+                       hPersistentUserLearningCheck}) {
     if (control != nullptr) {
       SetWindowTheme(control, g_DarkMode ? L"DarkMode_Explorer" : L"Explorer",
                      nullptr);

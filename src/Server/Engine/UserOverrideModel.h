@@ -24,10 +24,12 @@
 #ifndef SRC_ENGINE_USEROVERRIDEMODEL_H_
 #define SRC_ENGINE_USEROVERRIDEMODEL_H_
 
+#include <functional>
 #include <list>
 #include <map>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "gramambular2/reading_grid.h"
 
@@ -36,6 +38,21 @@ namespace McBopomofo {
 class UserOverrideModel {
  public:
   UserOverrideModel(size_t capacity, double decayConstant);
+
+  struct PersistedOverride {
+    std::string candidate;
+    size_t count = 0;
+    double timestamp = 0;
+    bool forceHighScoreOverride = false;
+  };
+
+  struct PersistedObservation {
+    std::string key;
+    size_t count = 0;
+    std::vector<PersistedOverride> overrides;
+  };
+
+  using PersistedState = std::vector<PersistedObservation>;
 
   struct Suggestion {
     Suggestion() = default;
@@ -62,6 +79,16 @@ class UserOverrideModel {
 
   Suggestion suggest(const std::string& key, double timestamp);
 
+  // The persisted state is ordered from most recently observed to least
+  // recently observed. Restoring it preserves timestamps, counts, and LRU
+  // order; it does not turn persisted observations into new observations.
+  [[nodiscard]] PersistedState exportState() const;
+  size_t importState(const PersistedState& state);
+
+  void setOnChange(std::function<void()> callback) {
+    onChange_ = std::move(callback);
+  }
+
  private:
   struct Override {
     size_t count = 0;
@@ -84,6 +111,7 @@ class UserOverrideModel {
   double decayExponent_;
   std::list<KeyObservationPair> lruList_;
   std::map<std::string, std::list<KeyObservationPair>::iterator> lruMap_;
+  std::function<void()> onChange_ = []() {};
 };
 
 }  // namespace McBopomofo

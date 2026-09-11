@@ -21,6 +21,7 @@ add_library(McBopomofoEngine STATIC
     ${SERVER_DIR}/InputState.cpp
     ${SERVER_DIR}/KeyHandler.cpp
     ${SERVER_DIR}/Log.cpp
+    ${SERVER_DIR}/UserOverrideModelStore.cpp
     ${ENGINE_DIR}/VariantAnnotator.cpp
     ${SERVER_DIR}/Big5Utils/Big5Utils.cpp
     ${SERVER_DIR}/ChineseNumbers/ChineseNumbers.cpp
@@ -43,6 +44,8 @@ target_include_directories(McBopomofoEngine PUBLIC
     ${CMAKE_SOURCE_DIR}/third_party/OpenCC/src
 )
 target_link_libraries(McBopomofoEngine PRIVATE BopomofoBraille icuuc icuin)
+target_include_directories(McBopomofoEngine PRIVATE
+    ${CMAKE_SOURCE_DIR}/third_party/OpenCC/deps/rapidjson-1.1.0)
 
 # Force C++17 for the engine to maintain compatibility with std::string_view iterators
 set_target_properties(McBopomofoEngine PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
@@ -88,6 +91,7 @@ if(BUILD_TESTING)
         ${ENGINE_DIR}/UserOverrideModelTest.cpp
         ${ENGINE_DIR}/UserPhrasesLMTest.cpp
         ${ENGINE_DIR}/VariantAnnotatorTest.cpp
+        ${SERVER_DIR}/UserOverrideModelStoreTest.cpp
     )
     target_link_libraries(McBopomofoEngineTests PRIVATE
         McBopomofoEngine Common libopencc gtest_main)

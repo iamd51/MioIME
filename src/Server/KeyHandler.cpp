@@ -116,6 +116,35 @@ KeyHandler::KeyHandler(
       userOverrideModel_(kUserOverrideModelCapacity, kObservedOverrideHalfLife),
       reading_(Formosa::Mandarin::BopomofoKeyboardLayout::StandardLayout()) {}
 
+void KeyHandler::configureUserOverrideModelPersistence(
+    const std::filesystem::path& path) {
+  userOverrideModelStore_ =
+      std::make_unique<UserOverrideModelStore>(path, false);
+  userOverrideModelLoadAttempted_ = false;
+  userOverrideModel_.setOnChange([this]() {
+    if (userOverrideModelStore_) {
+      userOverrideModelStore_->markDirty();
+    }
+  });
+}
+
+void KeyHandler::setPersistentUserLearningEnabled(bool enabled) {
+  if (!userOverrideModelStore_) {
+    return;
+  }
+  userOverrideModelStore_->setEnabled(enabled);
+  if (enabled && !userOverrideModelLoadAttempted_) {
+    userOverrideModelStore_->load(userOverrideModel_);
+    userOverrideModelLoadAttempted_ = true;
+  }
+}
+
+void KeyHandler::savePersistentUserLearningIfNeeded(bool force) {
+  if (userOverrideModelStore_) {
+    userOverrideModelStore_->saveIfNeeded(userOverrideModel_, force);
+  }
+}
+
 bool KeyHandler::handle(Key key, McBopomofo::InputState* state,
                         StateCallback stateCallback,
                         ErrorCallback errorCallback) {

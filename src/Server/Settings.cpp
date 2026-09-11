@@ -135,6 +135,8 @@ void Settings::load() {
   shiftToggleOpenClose_ = readBool_(L"General", L"ShiftToggleOpenClose", true);
   beepOnError_ = readBool_(L"General", L"BeepOnError", true);
   serverLoggingEnabled_ = readBool_(L"Server", L"LoggingEnabled", false);
+  persistentUserLearningEnabled_ =
+      readBool_(L"General", L"EnablePersistentUserLearning", true);
 }
 
 void Settings::save() {
@@ -170,6 +172,8 @@ void Settings::save() {
   writeBool_(L"General", L"ShiftToggleOpenClose", shiftToggleOpenClose_);
   writeBool_(L"General", L"BeepOnError", beepOnError_);
   writeBool_(L"Server", L"LoggingEnabled", serverLoggingEnabled_);
+  writeBool_(L"General", L"EnablePersistentUserLearning",
+             persistentUserLearningEnabled_);
 }
 
 void Settings::applyTo(InputController& controller) {
@@ -213,6 +217,7 @@ void Settings::applyTo(InputController& controller) {
   controller.setSelectionAction(selectionAction_);
   controller.setCandidateFontSize(candidateFontSize_);
   controller.setBeepOnError(beepOnError_);
+  controller.setPersistentUserLearningEnabled(persistentUserLearningEnabled_);
   SetServerLoggingEnabled(serverLoggingEnabled_);
   FCITX_MCBOPOMOFO_INFO() << "Settings applied: ChineseConversionEnabled="
                           << chineseConversionEnabled_;

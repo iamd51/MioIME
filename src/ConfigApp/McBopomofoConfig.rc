@@ -79,6 +79,7 @@ BEGIN
     IDS_SHIFT_LETTER        "Shift + 字母"
     IDS_CTRL_ENTER_TAIWAN_BRAILLE_UNICODE "輸出台灣點字 Unicode"
     IDS_CTRL_ENTER_TAIWAN_BRAILLE_ASCII "輸出台灣點字 ASCII"
+    IDS_PERSISTENT_USER_LEARNING "記住我的選字習慣"
 END
 
 #endif    // Chinese (Traditional, Taiwan) resources
@@ -152,7 +153,7 @@ EXSTYLE WS_EX_CONTROLPARENT
 CAPTION "Win-McBopomofo Configuration"
 FONT 9, "Segoe UI", 0, 0, 0x1
 BEGIN
-    PUSHBUTTON      "Reload",IDC_RELOAD_BUTTON,89,314,46,12
+    PUSHBUTTON      "Reload",IDC_RELOAD_BUTTON,89,326,46,12
     LTEXT           "Input Mode",IDC_INPUT_MODE_LABEL,9,12,62,10
     COMBOBOX        IDC_INPUT_MODE_COMBO,91,10,161,40,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Keyboard Layout",IDC_KEYBOARD_LAYOUT_LABEL,9,28,62,10
@@ -197,8 +198,10 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,91,256,138,10
     LTEXT           "Error",IDC_ERROR_BEEP_LABEL,9,272,62,10
     CONTROL         "Beep on error",IDC_ERROR_BEEP_CHECK,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,91,270,80,10
-    LTEXT           "McBopomofo User Manual",IDC_MANUAL_LINK,91,285,110,10,SS_NOTIFY | NOT WS_GROUP
-    LTEXT           "Project Homepage",IDC_PROJECT_HOMEPAGE_LINK,91,296,90,10,SS_NOTIFY | NOT WS_GROUP
+    CONTROL         "Remember my candidate choices",IDC_PERSISTENT_USER_LEARNING_CHECK,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,91,284,150,10
+    LTEXT           "McBopomofo User Manual",IDC_MANUAL_LINK,91,297,110,10,SS_NOTIFY | NOT WS_GROUP
+    LTEXT           "Project Homepage",IDC_PROJECT_HOMEPAGE_LINK,91,308,90,10,SS_NOTIFY | NOT WS_GROUP
 END
 
 
@@ -325,6 +328,7 @@ BEGIN
     IDS_SHIFT_LETTER        "Shift + Letter"
     IDS_CTRL_ENTER_TAIWAN_BRAILLE_UNICODE "Output Taiwanese Braille Unicode"
     IDS_CTRL_ENTER_TAIWAN_BRAILLE_ASCII "Output Taiwanese Braille ASCII"
+    IDS_PERSISTENT_USER_LEARNING "Remember my candidate choices"
 END
 
 #endif    // English (United States) resources

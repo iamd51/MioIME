@@ -76,6 +76,10 @@ class InputController {
   void setCandidateWindowVertical(bool vertical);
   void setSelectionAction(const std::string& action);
   void setChineseConversionEnabled(bool enabled);
+  void configureUserOverrideModelPersistence(
+      const std::filesystem::path& path);
+  void setPersistentUserLearningEnabled(bool enabled);
+  void savePersistentUserLearningIfNeeded(bool force = false);
   void setCandidateFontSize(int size) { candidateFontSize_ = size; }
   void setCandidateWindowColors(
       const IPC::CandidateWindowColors& candidateWindowColors);
