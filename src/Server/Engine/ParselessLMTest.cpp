@@ -32,6 +32,10 @@
 
 namespace McBopomofo {
 
+#ifndef MCBOPOMOFO_TEST_DATA_PATH
+#define MCBOPOMOFO_TEST_DATA_PATH "data.txt"
+#endif
+
 constexpr char kSample[] = R"(
 # format org.openvanilla.mcbopomofo.sorted
 ㄅㄚ 八 -3.27631260
@@ -90,7 +94,7 @@ TEST(ParselessLMTest, ReturnsResults) {
 }
 
 TEST(ParselessLMTest, SanityCheckTest) {
-  constexpr const char* data_path = "data.txt";
+  constexpr const char* data_path = MCBOPOMOFO_TEST_DATA_PATH;
   if (!std::filesystem::exists(data_path)) {
     GTEST_SKIP();
   }

@@ -44,11 +44,12 @@ option(SKIP_OPENCC_DICT "Skip OpenCC dictionary building (useful for cross-compi
 
 add_subdirectory(third_party/OpenCC EXCLUDE_FROM_ALL)
 
+set(BUILD_TESTING ON CACHE BOOL "Enable project tests" FORCE)
+enable_testing()
+
 add_subdirectory(src)
 
 # Add tests
-set(BUILD_TESTING ON CACHE BOOL "Enable project tests" FORCE)
-enable_testing()
 add_executable(CandidateWindowTest tests/test_candidate_window.cpp src/Server/CandidateWindow.cpp src/Client/Globals.cpp src/Common/UTFHelper.cpp)
 target_include_directories(CandidateWindowTest PRIVATE ${CMAKE_SOURCE_DIR}/src/Server ${CMAKE_SOURCE_DIR}/src/Client ${CMAKE_SOURCE_DIR}/src/Common ${CMAKE_SOURCE_DIR}/src/Server/Engine)
 target_link_libraries(CandidateWindowTest PRIVATE Common user32 gdi32 d2d1 dwrite advapi32 ole32 shell32)

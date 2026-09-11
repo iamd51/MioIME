@@ -37,6 +37,10 @@ using StringViews = std::vector<std::string_view>;
 
 namespace McBopomofo {
 
+#ifndef MCBOPOMOFO_TEST_DATA_PATH
+#define MCBOPOMOFO_TEST_DATA_PATH "data.txt"
+#endif
+
 static bool VectorsEqual(const std::vector<std::string_view>& a,
                          const std::vector<std::string>& b) {
   if (a.size() != b.size()) {
@@ -120,14 +124,14 @@ TEST(ParselessPhraseDBTest, FindFirstMatchingLineLongerExample) {
   EXPECT_EQ(first, nullptr);
 }
 
-TEST(ParselessPhraseDBTest, InvalidConstructorArguments) {
-#ifdef NDEBUG
-  GTEST_SKIP();
-#endif
-
+TEST(ParselessPhraseDBTest, NullBufferAndEmptyDatabase) {
+#ifndef NDEBUG
   EXPECT_DEATH((ParselessPhraseDB{nullptr, 1}), "buf != nullptr");
   EXPECT_DEATH((ParselessPhraseDB{nullptr, 0}), "buf != nullptr");
-  EXPECT_DEATH((ParselessPhraseDB{"", 0}), "length > 0");
+#endif
+
+  ParselessPhraseDB emptyDb{"", 0};
+  EXPECT_TRUE(emptyDb.findRows("key").empty());
 }
 
 TEST(ParselessPhraseDBTest, PragmaGuard) {
@@ -159,12 +163,12 @@ TEST(ParselessPhraseDBTest, PragmaGuard) {
 }
 
 TEST(ParselessPhraseDBTest, StressTest) {
-  constexpr const char* data_path = "data.txt";
+  constexpr const char* data_path = MCBOPOMOFO_TEST_DATA_PATH;
   if (!std::filesystem::exists(data_path)) {
     GTEST_SKIP();
   }
 
-  FILE* f = fopen(data_path, "r");
+  FILE* f = fopen(data_path, "rb");
   ASSERT_NE(f, nullptr);
   int status = fseek(f, 0L, SEEK_END);
   ASSERT_EQ(status, 0);

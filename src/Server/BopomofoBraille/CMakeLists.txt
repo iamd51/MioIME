@@ -29,7 +29,7 @@ target_include_directories(BopomofoBraille PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/..
 )
 
-if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+if(BUILD_TESTING OR CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
     # Test target
     enable_testing()
     add_subdirectory(tests)
